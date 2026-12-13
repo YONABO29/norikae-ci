@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 510" width="1200" height="510" font-family="DejaVu Sans,Noto Sans CJK JP,sans-serif">
+<rect width="1200" height="510" rx="23" fill="#f5f8fa"/>
+<path d="M23 0H1177Q1200 0 1200 23V132H0V23Q0 0 23 0" fill="#102f40"/>
+<text x="44" y="40" font-size="17" fill="#70eacb" font-weight="700" text-anchor="start">NORIKAE CI     /     みどり鉄道   ·   架空のダイヤ</text>
+<text x="44" y="95" font-size="35" fill="#ffffff" font-weight="700" text-anchor="start">発車が1分早まると、到着は30分遅くなる</text>
+<text x="1155" y="87" font-size="40" fill="#ffbd9d" font-weight="750" text-anchor="end">+30 分</text>
+<text x="44" y="176" font-size="22" fill="#102f40" font-weight="600" text-anchor="start">ゆのぎばる   →   柿川で乗換   →   青葉</text>
+<text x="1153" y="176" font-size="20" fill="#506577" font-weight="600" text-anchor="end">乗換に必要な時間   2分</text>
+<text x="45" y="247" font-size="24" fill="#007c69" font-weight="750" text-anchor="start">改正前</text>
+<text x="45" y="278" font-size="18" fill="#506577" font-weight="600" text-anchor="start">07:36 発</text>
+<path d="M159 250H350" stroke="#335cc2" stroke-width="9" stroke-linecap="round" />
+<circle cx="159" cy="250" r="9" fill="white" stroke="#335cc2" stroke-width="5"/>
+<path d="M350 250H376" stroke="#b6c7ce" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 13"/>
+<path d="M376 250H571" stroke="#007c69" stroke-width="9" stroke-linecap="round" />
+<circle cx="350" cy="250" r="9" fill="white" stroke="#335cc2" stroke-width="5"/>
+<circle cx="376" cy="250" r="9" fill="white" stroke="#007c69" stroke-width="5"/>
+<circle cx="571" cy="250" r="9" fill="white" stroke="#007c69" stroke-width="5"/>
+<text x="341" y="290" font-size="20" fill="#506577" font-weight="600" text-anchor="end">07:56</text>
+<text x="384" y="290" font-size="20" fill="#007c69" font-weight="600" text-anchor="start">07:58</text>
+<text x="589" y="258" font-size="24" fill="#007c69" font-weight="750" text-anchor="start">08:13 着</text>
+<text x="473.5" y="228" font-size="18" fill="#007c69" font-weight="600" text-anchor="middle">青葉支線</text>
+
+<text x="251" y="227" font-size="18" fill="#335cc2" font-weight="600" text-anchor="middle">みどり本線</text>
+<text x="45" y="372" font-size="24" fill="#b83729" font-weight="750" text-anchor="start">改正後</text>
+<text x="45" y="403" font-size="18" fill="#506577" font-weight="600" text-anchor="start">07:36 発</text>
+<path d="M159 375H350" stroke="#335cc2" stroke-width="9" stroke-linecap="round" />
+<circle cx="159" cy="375" r="9" fill="white" stroke="#335cc2" stroke-width="5"/>
+<path d="M350 375H766" stroke="#b6c7ce" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 13"/>
+<path d="M766 375H961" stroke="#b83729" stroke-width="9" stroke-linecap="round" />
+<circle cx="350" cy="375" r="9" fill="white" stroke="#335cc2" stroke-width="5"/>
+<circle cx="766" cy="375" r="9" fill="white" stroke="#b83729" stroke-width="5"/>
+<circle cx="961" cy="375" r="9" fill="white" stroke="#b83729" stroke-width="5"/>
+<text x="341" y="415" font-size="20" fill="#506577" font-weight="600" text-anchor="end">07:56</text>
+<text x="774" y="415" font-size="20" fill="#b83729" font-weight="600" text-anchor="start">08:28</text>
+<text x="979" y="383" font-size="24" fill="#b83729" font-weight="750" text-anchor="start">08:43 着</text>
+<text x="863.5" y="353" font-size="18" fill="#b83729" font-weight="600" text-anchor="middle">青葉支線</text>
+<path d="M357 332l14 14m0 -14l-14 14" stroke="#b83729" stroke-width="4" stroke-linecap="round"/><text x="385" y="345" font-size="19" fill="#b83729" font-weight="600" text-anchor="start">07:57 発に間に合わず</text>
+<text x="251" y="352" font-size="18" fill="#335cc2" font-weight="600" text-anchor="middle">みどり本線</text>
+<rect x="36" y="446" width="1128" height="45" rx="9" fill="#e0f3ed"/>
+<text x="58" y="476" font-size="20" fill="#006753" font-weight="650" text-anchor="start">出発駅で乗車できる時刻が 07:24:01 〜 07:36:00 の場合に影響（12分間）</text>
+</svg>

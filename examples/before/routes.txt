@@ -1,0 +1,5 @@
+route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+M,MD,本線,みどり本線,2,007865,FFFFFF
+B,MD,支線,青葉支線,2,325ECE,FFFFFF
+N,MD,深夜バス,院原ゆき,3,6C4BA8,FFFFFF
+E,MD,快速,越中島快速,2,C96508,FFFFFF

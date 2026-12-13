@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Norikae CI · GTFS</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#102f40"/><path d="M10 30V11L30 29V10" fill="none" stroke="#55edc2" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5"/><circle cx="10" cy="30" r="3.5" fill="white"/><circle cx="30" cy="10" r="3.5" fill="white"/></svg>Norikae <span>CI</span></div>
+<div class="tools">
+<span class="privacy"><i data-icon="lock"></i><span data-ja="端末内で処理" data-en="Local only"></span></span>
+<button class="quiet" id="guide"><i data-icon="help"></i><span data-ja="使い方" data-en="Guide"></span></button>
+<button id="lang" class="small">EN</button>
+</div></div></header>
+<main class="wrap">
+<noscript><section class="card" style="padding:20px;margin:16px 0">
+<h2>Norikae CI</h2>
+<p>このプレビューでは検査を実行できません。ファイルをダウンロードして、JavaScript が使える PC のブラウザで開いてください。</p>
+<p>Download this file and open it in a JavaScript-enabled browser to run the comparison.</p>
+</section></noscript>
+<section class="hero">
+<svg class="network" viewBox="0 0 520 195" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><pattern width="16" height="16" id="dots" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#76c2c8" opacity=".24"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#dots)"/>
+<g fill="none" stroke-linecap="round" stroke-width="6">
+<path stroke="#316078" d="M0 147H128Q142 147 152 137L308 -19M132 220L218 134Q230 122 230 107V-5M20 34H180Q199 34 209 44L360 195H546"/>
+<path stroke="#61a6ff" d="M62 204L156 110Q167 99 180 99H267Q287 99 298 88L406 -20M266 99H530"/>
+<path stroke="#21c7a3" d="M-12 66H106Q122 66 134 78L191 135Q204 148 219 148H336Q348 148 361 135L529 -33"/>
+<path stroke="#ffbf62" d="M66 -17L165 82Q182 99 202 99H256Q272 99 286 113L378 205"/>
+</g>
+<g stroke="#102e40" stroke-width="3" fill="#fff">
+<circle cx="97" cy="66" r="6"/><circle cx="155" cy="99" r="7"/><circle cx="117" cy="149" r="5"/>
+<circle cx="237" cy="99" r="8"/><circle cx="237" cy="148" r="6"/>
+<circle cx="321" cy="148" r="8"/><circle cx="340" cy="46" r="6"/><circle cx="397" cy="99" r="8"/><circle cx="455" cy="41" r="6"/>
+</g></svg>
+<div class="heroText">
+<div class="overline">TIMETABLE REVIEW <span id="sample"></span></div>
+<h1 data-ja="ダイヤ改正の影響" data-en="Timetable changes"></h1>
+<div class="dates" id="dates"></div></div>
+<button class="primary" id="load"><i data-icon="upload"></i><span data-ja="GTFS を読み込む" data-en="Load GTFS"></span></button>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="notice" hidden></div>
+<div class="workspace" id="workspace" hidden>
+<aside><div class="card checkCard"><div class="cardTitle"><h2 data-ja="検査区間" data-en="Journey checks"></h2><span id="count"></span></div>
+<nav id="list" aria-label="Checks"></nav>
+<button class="dashed" id="add"><i data-icon="plus"></i><span data-ja="検査区間を追加" data-en="Add a check"></span></button>
+</div>
+<div class="card settings"><div class="cardTitle"><h2 data-ja="判定条件" data-en="Rules"></h2>
+<button class="link" id="edit"><i data-icon="edit"></i><span data-ja="編集" data-en="Edit"></span></button></div>
+<dl id="rules"></dl></div>
+<button class="export" id="save"><i data-icon="download"></i><span data-ja="結果・設定を保存" data-en="Export results & rules"></span></button>
+<button class="quiet" id="mito" data-ja="水戸駅の公表時刻で試す" data-en="Try the Mito example"></button>
+<button class="quiet reset" id="reset" data-ja="デモに戻る" data-en="Return to sample"></button>
+</aside>
+<article id="result" aria-live="polite"></article>
+</div>
+<footer><span>Norikae CI &nbsp; / &nbsp; v0.1.0</span><span data-ja="時刻表上の比較です。実際の運行や乗り換えを保証しません。" data-en="Schedule comparison only. Actual connections may vary."></span></footer>
+</main>
+<dialog id="modal"><div class="modalHead"><h2 id="heading"></h2><button id="close" class="quiet" aria-label="Close"><i data-icon="close"></i></button></div>
+<div id="body"></div></dialog>
+<div id="busy" role="status" hidden><div class="card"><span data-ja="ダイヤを解析中…" data-en="Reviewing timetable…"></span><button id="cancel" data-ja="中止" data-en="Cancel"></button></div></div>
+<script>/* APPLICATION */</script>
+</body>
+</html>

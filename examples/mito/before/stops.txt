@@ -1,0 +1,4 @@
+stop_id,stop_name
+H,日立
+M,水戸
+T,土浦

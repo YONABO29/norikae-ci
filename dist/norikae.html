@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Norikae CI · GTFS</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#122e40;--sub:#52697a;--line:#dce4e9;--green:#007962;--mint:#49e5b7;--red:#bd3f32;--paper:#f3f6f8;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Yu Gothic UI","Noto Sans CJK JP",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+h1,h2,h3,p,dl,dd{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:1px solid var(--line);background:white;border-radius:9px;padding:10px 15px;font-weight:650}
+button:hover{background:#edf4f5;border-color:#aabec7}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3f92ea;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+i{display:inline-flex;align-items:center;flex-shrink:0}
+i svg{width:18px;height:18px}
+.wrap{width:min(1120px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.tools,.brand,.privacy,.hero,.dates,.overline,.cardTitle,.caseTop,.resultHead,.pair,.controls,.legend,.tag,.intervalTitle,.modalHead,footer,.share,.heading{display:flex;align-items:center}
+.bar,.hero,.cardTitle,.caseTop,.resultHead,.intervalTitle,.modalHead,footer,.share{justify-content:space-between}
+.bar{min-height:69px}
+.brand{font:750 23px/1 system-ui;letter-spacing:-.8px;gap:6px}
+.brand svg{height:36px;width:36px;margin-right:4px}
+.brand span{color:var(--green)}
+.tools{gap:16px}
+.privacy,.quiet,.small{font-size:13px;gap:6px}
+.privacy{color:var(--green);font-weight:600}
+.privacy svg{width:16px}
+.quiet,.link{border:0;background:transparent;padding:6px}
+.small{font:600 13px var(--mono);padding:7px 11px}
+.hero{background:#102e40;overflow:hidden;isolation:isolate;position:relative;border-radius:18px;margin:23px 0 20px;padding:25px 32px;color:white;min-height:161px;gap:15px}
+.network{height:100%;position:absolute;right:8%;top:0;width:53%;z-index:-1;opacity:.91;mask-image:linear-gradient(90deg,transparent,#000 27%,#000 67%,transparent)}
+.heroText{position:relative}
+.hero .primary{box-shadow:0 0 0 6px #102e4066}
+.primary{background:var(--mint);color:#0b3340;border:0;font-weight:750;padding:13px 19px}
+.primary:hover{background:#85efd0}
+.overline{gap:12px;font:600 11px var(--mono);letter-spacing:1.6px;color:#77f0ce}
+#sample{letter-spacing:.3px;font:600 11px system-ui;border:1px solid #547585;padding:3px 8px;border-radius:5px;color:#e6f2f9;background:#193e50}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:.02em;line-height:1.4;margin:6px 0 9px}
+.dates{gap:9px;color:#daebf2;font:500 14px var(--mono)}
+.dates i{color:#7db2bd}
+.workspace{display:grid;grid-template-columns:263px minmax(0,1fr);align-items:start;gap:20px}
+.card,article{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 4px #263e4a04}
+aside{display:grid;gap:14px;min-width:0}
+.checkCard,.settings{padding:17px}
+.cardTitle{margin-bottom:12px}
+.cardTitle h2,.intervalTitle h3,.modalHead h2{font-size:16px}
+#count{border-radius:6px;background:#eef3f5;font:600 13px var(--mono);padding:3px 8px;color:var(--sub)}
+nav{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:420px;overflow:auto;padding:3px;margin:-3px}
+.case{width:100%;display:block;text-align:left;border:1.5px solid transparent;padding:11px 12px;min-width:0}
+.case[aria-pressed=true]{background:#eefaf6;border-color:#18a584}
+.caseTop{gap:6px;font-size:14px}
+.caseTop b,.case .route,.route{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.case .route{margin-top:4px;font-size:12px;color:var(--sub);font-weight:500}
+.tag{display:inline-flex;white-space:nowrap;font-weight:700;font-size:12px;gap:5px;padding:4px 9px;border-radius:20px;color:var(--green);background:#dff7ee}
+.tag.bad{color:#b3352a;background:#ffede9}
+.tag.warn{color:#815407;background:#fff0ca}
+.case .tag{font-size:11px;padding:2px 7px}
+.dashed,.export{width:100%;font-size:13px}
+.dashed{border:1px dashed #bdcbd3;color:var(--sub);margin-top:14px}
+.link{color:var(--green);font-size:13px;font-weight:700;gap:4px;padding:3px}
+.link svg{width:15px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 4px;font-size:13px}
+dt{color:var(--sub)} dd{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.reset{color:var(--sub);margin-top:-8px}
+article{padding:23px 27px;min-width:0}
+.resultHead{gap:10px;flex-wrap:wrap}
+.pair{gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.pair h2{font-size:21px;letter-spacing:.01em}
+.pair i{color:#6a8290}
+.pair svg{width:23px;height:23px}
+.measurements{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:12px;padding:21px 0;border-bottom:1px solid var(--line);margin-bottom:20px}
+.metric{border-left:1px solid var(--line);padding-left:22px}
+.metric:first-child{border:none;padding-left:0}
+.metric p,.sub,.legend,.labels,.helper,.caption,footer{color:var(--sub);font-size:12px}
+.metric p{font-weight:550;font-size:13px}
+.value{display:block;overflow-wrap:anywhere;font-size:clamp(22px,2.4vw,30px);font-weight:750;line-height:1.25;letter-spacing:-.7px;font-variant-numeric:tabular-nums;margin-top:6px}
+.value em{font-style:normal;font-weight:600;font-size:.56em;letter-spacing:0;margin-left:2px}
+.red{color:var(--red)}.green{color:var(--green)}
+.intervalTitle{gap:10px;flex-wrap:wrap}
+.legend{gap:13px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend span:before{content:"";height:10px;width:10px;border-radius:3px;background:var(--color)}
+.track{display:flex;position:relative;margin:17px 0 9px;min-height:33px}
+.segment{display:block;flex:0 0 auto;border:0;box-shadow:inset -2px 0 #fff;opacity:.96;border-radius:0;min-width:0;color:var(--ink);padding:0;background:var(--color);font:700 12px var(--mono);position:relative;overflow:hidden}
+.segment:first-child{border-radius:6px 0 0 6px}.segment:last-child{border-radius:0 6px 6px 0;box-shadow:none}.segment:only-child{border-radius:6px}
+.segment:hover{background:var(--color);opacity:.73}
+.segment[aria-pressed=true]{outline:2px solid #153b4d;outline-offset:2px;z-index:1}
+.segment.dark{color:white}
+.labels{display:flex;justify-content:space-between;gap:8px;font:12px var(--mono)}
+.controls{gap:5px;flex-shrink:0}
+.controls button{padding:5px}.controls i svg{width:16px;height:16px}
+.controls span{min-width:39px;text-align:center;font:12px var(--mono)}
+.focus{margin-top:23px;padding:15px 0 0;border-top:1px solid var(--line)}
+.focus b{font:700 15px var(--mono)}
+.focus .caption{margin:3px 0 0}
+.journeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
+.journey{background:#f8fafb;border:1px solid #e0e7eb;border-radius:11px;padding:13px 15px;overflow-wrap:anywhere}
+.journey.negative{background:#fff9f7;border-color:#ffdad1}
+.journey.positive{background:#f3fbf8;border-color:#c6eadf}
+.heading{gap:9px;flex-wrap:wrap;justify-content:space-between}
+.heading strong{font-size:19px;letter-spacing:-.4px}
+.heading span{font-size:13px;font-weight:680}
+.stop{display:grid;grid-template-columns:var(--clock) 16px minmax(0,1fr);gap:9px;align-items:center}
+.stop time{font:600 14px var(--mono);text-align:right}
+.stop .pin,.rail{display:flex;align-items:center;justify-content:center;position:relative;height:100%;min-height:22px}
+.pin:before,.rail:before{content:"";height:100%;width:3px;background:var(--rail);position:absolute}
+.pin:after{content:"";height:7px;width:7px;background:white;border:3px solid var(--rail);border-radius:50%;z-index:1}
+.pin.top:before{height:50%;bottom:0}.pin.bottom:before{height:50%;top:0}
+.stop b{font-size:13px;min-width:0}
+.lineInfo{font-size:12px;color:var(--sub);display:flex;gap:6px;flex-wrap:wrap;min-width:0;margin:1px 0}
+.lineInfo span{font:12px var(--mono);align-self:center;overflow-wrap:anywhere;min-width:0}
+.leg{margin-top:10px}
+.transfer{display:flex;align-items:center;gap:6px;font-size:12px;background:#e9eef2;padding:4px 9px;border-radius:5px;margin:7px 0 -3px;width:fit-content}
+.transfer i svg{width:14px;height:14px}
+.why{display:flex;align-items:flex-start;gap:10px;background:#fff5dd;border-radius:9px;padding:12px 14px;margin-top:14px;font-size:13px;color:#674816}
+.why i{margin-top:2px}
+.helper{margin-top:13px}
+.empty{padding:23px 0;color:var(--sub)}
+footer{padding:21px 0 30px;gap:10px;flex-wrap:wrap}
+#error,#notice{padding:13px 17px;margin-bottom:16px;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}
+#error{background:#ffede9;color:#a43124}
+#notice{background:#fff3d2;color:#6e5010}
+dialog{padding:0;border:none;color:var(--ink);border-radius:16px;width:min(570px,94%);box-shadow:0 20px 90px #0b243540;max-height:90dvh}
+dialog::backdrop,#busy{background:#0b24357a}
+.modalHead{padding:16px 22px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.modalHead h2{font-size:18px}
+#body{padding:20px 22px}
+#body p{margin-bottom:14px;overflow-wrap:anywhere}
+#body h3{margin:16px 0 6px;font-size:15px}
+#body label{display:grid;gap:5px;font-size:13px;font-weight:620;min-width:0}
+#body input,#body select{border:1px solid #b8cad3;border-radius:7px;padding:9px;background:white;width:100%;min-width:0;font-size:16px}
+#body input[type=file]{font-size:13px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.stack{display:grid;gap:12px}
+.wide{grid-column:1/-1}
+.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px;flex-wrap:wrap}
+#busy{position:fixed;inset:0;display:grid;place-items:center;z-index:5}
+#busy>div{display:flex;align-items:center;gap:20px;padding:20px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+code{font:13px var(--mono);overflow-wrap:anywhere}
+@media(max-width:920px){.wrap{width:94%}.workspace{grid-template-columns:222px minmax(0,1fr);gap:12px}article{padding:19px}.metric{padding-left:12px}.journey{padding:11px}.checkCard,.settings{padding:13px}.hero{padding:22px}.network{right:13%}.stop{gap:5px}.case{padding:10px 7px}}
+@media(max-width:760px){
+.wrap{width:min(94%,640px)}.bar{min-height:59px}.brand{font-size:20px}.brand svg{width:31px;height:31px}.privacy{display:none}.tools{gap:9px}
+.hero{margin:13px 0;padding:19px;flex-wrap:wrap;border-radius:14px}.network{right:-15%;width:65%;opacity:.54}.hero .primary{padding:10px 14px;font-size:13px}
+.workspace{display:flex;flex-direction:column;align-items:stretch;gap:12px}aside{display:contents}.checkCard{order:0}.settings{order:2}.export,.reset{order:3}article{order:1;padding:17px}
+.checkCard .cardTitle{display:none}.checkCard{padding:0;border:none;background:transparent;box-shadow:none;display:flex;gap:8px}
+nav{display:flex;flex:1 1 auto;gap:6px;flex-wrap:nowrap;max-width:100%;margin:0;padding:1px}
+.case{background:white;width:auto;flex:none;padding:10px;border-color:var(--line)}.case .route{display:none}.caseTop{font-size:13px}
+.dashed{margin:0;flex:0 0 39px;background:transparent;padding:0}.dashed span{display:none}
+.pair h2{font-size:18px}.pair{gap:7px}.measurements{gap:6px;padding:15px 0;margin-bottom:15px}.value{font-size:22px}.metric p{font-size:12px}
+.focus{margin-top:17px}.focus b{font-size:14px}.labels{font-size:11px}.journeys{gap:9px}
+}
+@media(max-width:540px){
+.hero{gap:14px}.overline{font-size:10px;gap:7px;letter-spacing:1px}#sample{font-size:10px}.heroText{width:100%}.dates{font-size:13px}.network{right:-9%;width:60%;opacity:.42}
+.legend{gap:10px;font-size:11px}.track{margin-top:13px}.journeys{grid-template-columns:1fr}.journey{padding:12px 15px}
+.metric{padding-left:8px}.measurements{grid-template-columns:1fr 1fr 1fr}.metric p{font-size:11px}.value{font-size:20px}.pair h2{font-size:17px}.grid{gap:10px}
+.focus .intervalTitle{gap:7px}.controls{gap:3px}
+#body,.modalHead{padding:15px}.intervalTitle h3{font-size:14px}.tools .quiet{font-size:12px}.labels span:nth-child(even){display:none}
+}
+@media(max-width:380px){.heading strong{font-size:17px}.metric p{font-size:10px}.value{font-size:18px}.hero{padding:14px}article{padding:13px}.focus b{font-size:12px}.grid{grid-template-columns:1fr}.case{padding:8px}}
+@media print{header,.hero .primary,aside,.controls,#busy,dialog,footer,.network{display:none!important}.workspace{display:block}.hero{background:white;color:black;padding:0;min-height:0}.overline,.dates{color:var(--ink)}.segment,.tag{print-color-adjust:exact}.wrap{width:100%}article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#102f40"/><path d="M10 30V11L30 29V10" fill="none" stroke="#55edc2" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5"/><circle cx="10" cy="30" r="3.5" fill="white"/><circle cx="30" cy="10" r="3.5" fill="white"/></svg>Norikae <span>CI</span></div>
+<div class="tools">
+<span class="privacy"><i data-icon="lock"></i><span data-ja="端末内で処理" data-en="Local only"></span></span>
+<button class="quiet" id="guide"><i data-icon="help"></i><span data-ja="使い方" data-en="Guide"></span></button>
+<button id="lang" class="small">EN</button>
+</div></div></header>
+<main class="wrap">
+<noscript><section class="card" style="padding:20px;margin:16px 0">
+<h2>Norikae CI</h2>
+<p>このプレビューでは検査を実行できません。ファイルをダウンロードして、JavaScript が使える PC のブラウザで開いてください。</p>
+<p>Download this file and open it in a JavaScript-enabled browser to run the comparison.</p>
+</section></noscript>
+<section class="hero">
+<svg class="network" viewBox="0 0 520 195" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><pattern width="16" height="16" id="dots" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#76c2c8" opacity=".24"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#dots)"/>
+<g fill="none" stroke-linecap="round" stroke-width="6">
+<path stroke="#316078" d="M0 147H128Q142 147 152 137L308 -19M132 220L218 134Q230 122 230 107V-5M20 34H180Q199 34 209 44L360 195H546"/>
+<path stroke="#61a6ff" d="M62 204L156 110Q167 99 180 99H267Q287 99 298 88L406 -20M266 99H530"/>
+<path stroke="#21c7a3" d="M-12 66H106Q122 66 134 78L191 135Q204 148 219 148H336Q348 148 361 135L529 -33"/>
+<path stroke="#ffbf62" d="M66 -17L165 82Q182 99 202 99H256Q272 99 286 113L378 205"/>
+</g>
+<g stroke="#102e40" stroke-width="3" fill="#fff">
+<circle cx="97" cy="66" r="6"/><circle cx="155" cy="99" r="7"/><circle cx="117" cy="149" r="5"/>
+<circle cx="237" cy="99" r="8"/><circle cx="237" cy="148" r="6"/>
+<circle cx="321" cy="148" r="8"/><circle cx="340" cy="46" r="6"/><circle cx="397" cy="99" r="8"/><circle cx="455" cy="41" r="6"/>
+</g></svg>
+<div class="heroText">
+<div class="overline">TIMETABLE REVIEW <span id="sample"></span></div>
+<h1 data-ja="ダイヤ改正の影響" data-en="Timetable changes"></h1>
+<div class="dates" id="dates"></div></div>
+<button class="primary" id="load"><i data-icon="upload"></i><span data-ja="GTFS を読み込む" data-en="Load GTFS"></span></button>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="notice" hidden></div>
+<div class="workspace" id="workspace" hidden>
+<aside><div class="card checkCard"><div class="cardTitle"><h2 data-ja="検査区間" data-en="Journey checks"></h2><span id="count"></span></div>
+<nav id="list" aria-label="Checks"></nav>
+<button class="dashed" id="add"><i data-icon="plus"></i><span data-ja="検査区間を追加" data-en="Add a check"></span></button>
+</div>
+<div class="card settings"><div class="cardTitle"><h2 data-ja="判定条件" data-en="Rules"></h2>
+<button class="link" id="edit"><i data-icon="edit"></i><span data-ja="編集" data-en="Edit"></span></button></div>
+<dl id="rules"></dl></div>
+<button class="export" id="save"><i data-icon="download"></i><span data-ja="結果・設定を保存" data-en="Export results & rules"></span></button>
+<button class="quiet" id="mito" data-ja="水戸駅の公表時刻で試す" data-en="Try the Mito example"></button>
+<button class="quiet reset" id="reset" data-ja="デモに戻る" data-en="Return to sample"></button>
+</aside>
+<article id="result" aria-live="polite"></article>
+</div>
+<footer><span>Norikae CI &nbsp; / &nbsp; v0.1.0</span><span data-ja="時刻表上の比較です。実際の運行や乗り換えを保証しません。" data-en="Schedule comparison only. Actual connections may vary."></span></footer>
+</main>
+<dialog id="modal"><div class="modalHead"><h2 id="heading"></h2><button id="close" class="quiet" aria-label="Close"><i data-icon="close"></i></button></div>
+<div id="body"></div></dialog>
+<div id="busy" role="status" hidden><div class="card"><span data-ja="ダイヤを解析中…" data-en="Reviewing timetable…"></span><button id="cancel" data-ja="中止" data-en="Cancel"></button></div></div>
+<script>'use strict';
+const workerCode="'use strict';\nconst demo={\"files\":[{\"agency\":\"agency_id,agency_name,agency_url,agency_timezone,agency_lang\\nMD,みどり鉄道（架空）,https://example.org/midori,Asia/Tokyo,ja\\n\",\"routes\":\"route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color\\nM,MD,本線,みどり本線,2,007865,FFFFFF\\nB,MD,支線,青葉支線,2,325ECE,FFFFFF\\nN,MD,深夜バス,院原ゆき,3,6C4BA8,FFFFFF\\nE,MD,快速,越中島快速,2,C96508,FFFFFF\\n\",\"trips\":\"route_id,service_id,trip_id,trip_headsign\\nM,daily,M101,柿川\\nM,daily,M103,柿川\\nM,daily,M105,柿川\\nM,daily,M107,柿川\\nB,daily,B201,青葉\\nB,daily,B203,青葉\\nB,daily,B205,青葉\\nB,daily,B207,青葉\\nM,daily,M901,柿川\\nM,daily,M903,柿川\\nN,daily,N007,院原\\nM,daily,M401,越中島\\n\",\"stops\":\"stop_id,stop_name,stop_lat,stop_lon\\nYNG,ゆのぎばる,32.810,130.710\\nKAK,柿川,32.845,130.760\\nAOB,青葉,32.880,130.770\\nETO,越中島,32.865,130.820\\nINA,院原,32.840,130.785\\n\",\"stop_times\":\"trip_id,arrival_time,departure_time,stop_id,stop_sequence\\nM101,07:24:00,07:24:00,YNG,1\\nM101,07:44:00,07:44:00,KAK,2\\nM103,07:36:00,07:36:00,YNG,1\\nM103,07:56:00,07:56:00,KAK,2\\nM105,07:48:00,07:48:00,YNG,1\\nM105,08:08:00,08:08:00,KAK,2\\nM107,08:03:00,08:03:00,YNG,1\\nM107,08:23:00,08:23:00,KAK,2\\nB201,07:47:00,07:47:00,KAK,1\\nB201,08:02:00,08:02:00,AOB,2\\nB203,07:58:00,07:58:00,KAK,1\\nB203,08:13:00,08:13:00,AOB,2\\nB205,08:28:00,08:28:00,KAK,1\\nB205,08:43:00,08:43:00,AOB,2\\nB207,09:00:00,09:00:00,KAK,1\\nB207,09:15:00,09:15:00,AOB,2\\nM901,23:32:00,23:32:00,YNG,1\\nM901,23:52:00,23:52:00,KAK,2\\nM903,23:50:00,23:50:00,YNG,1\\nM903,24:10:00,24:10:00,KAK,2\\nN007,24:13:00,24:13:00,KAK,1\\nN007,24:32:00,24:32:00,INA,2\\nM401,16:30:00,16:30:00,YNG,1\\nM401,16:55:00,16:56:00,KAK,2\\nM401,17:20:00,17:20:00,ETO,3\\n\",\"calendar\":\"service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\\ndaily,1,1,1,1,1,1,1,20260101,20301231\\n\"},{\"agency\":\"agency_id,agency_name,agency_url,agency_timezone,agency_lang\\nMD,みどり鉄道（架空）,https://example.org/midori,Asia/Tokyo,ja\\n\",\"routes\":\"route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color\\nM,MD,本線,みどり本線,2,007865,FFFFFF\\nB,MD,支線,青葉支線,2,325ECE,FFFFFF\\nN,MD,深夜バス,院原ゆき,3,6C4BA8,FFFFFF\\nE,MD,快速,越中島快速,2,C96508,FFFFFF\\n\",\"trips\":\"route_id,service_id,trip_id,trip_headsign\\nM,daily,R-M101,柿川\\nM,daily,R-M103,柿川\\nM,daily,R-M105,柿川\\nM,daily,R-M107,柿川\\nB,daily,R-B201,青葉\\nB,daily,R-B203,青葉\\nB,daily,R-B205,青葉\\nB,daily,R-B207,青葉\\nM,daily,R-M901,柿川\\nM,daily,R-M903,柿川\\nN,daily,R-N007,院原\\nM,daily,R-M401,越中島\\nE,daily,R-E401,越中島\\n\",\"stops\":\"stop_id,stop_name,stop_lat,stop_lon\\nYNG,ゆのぎばる,32.810,130.710\\nKAK,柿川,32.845,130.760\\nAOB,青葉,32.880,130.770\\nETO,越中島,32.865,130.820\\nINA,院原,32.840,130.785\\n\",\"stop_times\":\"trip_id,arrival_time,departure_time,stop_id,stop_sequence\\nR-M101,07:24:00,07:24:00,YNG,1\\nR-M101,07:44:00,07:44:00,KAK,2\\nR-M103,07:36:00,07:36:00,YNG,1\\nR-M103,07:56:00,07:56:00,KAK,2\\nR-M105,07:48:00,07:48:00,YNG,1\\nR-M105,08:08:00,08:08:00,KAK,2\\nR-M107,08:03:00,08:03:00,YNG,1\\nR-M107,08:23:00,08:23:00,KAK,2\\nR-B201,07:47:00,07:47:00,KAK,1\\nR-B201,08:02:00,08:02:00,AOB,2\\nR-B203,07:57:00,07:57:00,KAK,1\\nR-B203,08:12:00,08:12:00,AOB,2\\nR-B205,08:28:00,08:28:00,KAK,1\\nR-B205,08:43:00,08:43:00,AOB,2\\nR-B207,09:00:00,09:00:00,KAK,1\\nR-B207,09:15:00,09:15:00,AOB,2\\nR-M901,23:32:00,23:32:00,YNG,1\\nR-M901,23:52:00,23:52:00,KAK,2\\nR-M903,23:50:00,23:50:00,YNG,1\\nR-M903,24:10:00,24:10:00,KAK,2\\nR-N007,24:12:00,24:12:00,KAK,1\\nR-N007,24:31:00,24:31:00,INA,2\\nR-M401,16:30:00,16:30:00,YNG,1\\nR-M401,16:55:00,16:56:00,KAK,2\\nR-M401,17:20:00,17:20:00,ETO,3\\nR-E401,16:30:00,16:30:00,YNG,1\\nR-E401,17:02:00,17:02:00,ETO,2\\n\",\"calendar\":\"service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\\ndaily,1,1,1,1,1,1,1,20260101,20301231\\n\"}],\"config\":{\"beforeDate\":\"2026-12-07\",\"afterDate\":\"2026-12-14\",\"checks\":[{\"id\":\"school\",\"from\":\"YNG\",\"to\":\"AOB\",\"start\":\"07:20:00\",\"end\":\"08:00:00\",\"minTransferSec\":120,\"maxTransfers\":1,\"toleranceSec\":300,\"arriveBy\":\"08:30:00\"},{\"id\":\"last-bus\",\"from\":\"YNG\",\"to\":\"INA\",\"start\":\"23:25:00\",\"end\":\"23:50:00\",\"minTransferSec\":180,\"maxTransfers\":1,\"toleranceSec\":0},{\"id\":\"express\",\"from\":\"YNG\",\"to\":\"ETO\",\"start\":\"16:00:00\",\"end\":\"16:30:00\",\"minTransferSec\":120,\"maxTransfers\":1,\"toleranceSec\":0}]}},mito={\"files\":[{\"agency\":\"agency_id,agency_name,agency_url,agency_timezone\\nT,Timetable excerpt,https://example.org/test,Asia/Tokyo\\n\",\"routes\":\"route_id,route_short_name,route_type\\nUP,上り,2\\n\",\"trips\":\"route_id,service_id,trip_id\\nUP,day,A\\nUP,day,B\\n\",\"stops\":\"stop_id,stop_name\\nH,日立\\nM,水戸\\nT,土浦\\n\",\"stop_times\":\"trip_id,stop_id,stop_sequence,arrival_time,departure_time\\nA,H,1,10:05:00,10:05:00\\nA,M,2,10:39:00,10:39:00\\nB,M,1,11:05:00,11:05:00\\nB,T,2,12:07:00,12:07:00\\n\",\"calendar_dates\":\"service_id,date,exception_type\\nday,20260309,1\\nday,20260316,1\\n\"},{\"agency\":\"agency_id,agency_name,agency_url,agency_timezone\\nT,Timetable excerpt,https://example.org/test,Asia/Tokyo\\n\",\"routes\":\"route_id,route_short_name,route_type\\nUP,上り,2\\n\",\"trips\":\"route_id,service_id,trip_id\\nUP,day,A\\nUP,day,B\\n\",\"stops\":\"stop_id,stop_name\\nH,日立\\nM,水戸\\nT,土浦\\n\",\"stop_times\":\"trip_id,stop_id,stop_sequence,arrival_time,departure_time\\nA,H,1,10:05:00,10:05:00\\nA,M,2,10:35:00,10:35:00\\nB,M,1,10:38:00,10:38:00\\nB,T,2,11:32:00,11:32:00\\n\",\"calendar_dates\":\"service_id,date,exception_type\\nday,20260309,1\\nday,20260316,1\\n\"}],\"config\":{\"beforeDate\":\"2026-03-09\",\"afterDate\":\"2026-03-16\",\"checks\":[{\"id\":\"mito-180\",\"from\":\"H\",\"to\":\"T\",\"start\":\"10:00:00\",\"end\":\"10:05:01\",\"minTransferSec\":180,\"maxTransfers\":1,\"toleranceSec\":0},{\"id\":\"mito-240\",\"from\":\"H\",\"to\":\"T\",\"start\":\"10:00:00\",\"end\":\"10:05:01\",\"minTransferSec\":240,\"maxTransfers\":1,\"toleranceSec\":0}]}};\n// The browser and the CLI use the same byte parser. No paths are extracted.\nconst tables = ['agency','routes','trips','stops','stop_times','calendar','calendar_dates','transfers','frequencies','pathways'];\nconst MAX_BYTES = 64 * 1024 * 1024;\nconst decoder = new TextDecoder('utf-8', {fatal:true});\nconst crcLookup = Uint32Array.from({length:256}, (_, n) => {\n  for (let k=0; k\u003c8; k++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);\n  return n;\n});\nfunction crc32(bytes) {\n  let c = -1;\n  for (const b of bytes) c = (c >>> 8) ^ crcLookup[(c ^ b) & 255];\n  return (c ^ -1) >>> 0;\n}\nasync function inflate(bytes, size) {\n  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();\n  const out = new Uint8Array(size);\n  let p=0;\n  for (;;) {\n    const {done,value} = await reader.read();\n    if (done) break;\n    if (p+value.length > size) {\n      await reader.cancel();\n      throw Error('ZIP expands beyond its declared length');\n    }\n    out.set(value,p); p += value.length;\n  }\n  if (p !== size) throw Error('Incomplete compressed member');\n  return out;\n}\nasync function readZip(bytes) {\n  if (bytes.byteLength>MAX_BYTES) throw Error('ZIP > 64 MiB');\n  const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);\n  const u16 = p=>data.getUint16(p,true), u32 = p=>data.getUint32(p,true);\n  let tail=bytes.length-22;\n  const limit=Math.max(0,tail-65535);\n  while (tail>=limit && (u32(tail)!==0x06054b50 || tail+22+u16(tail+20)!==bytes.length)) tail--;\n  if (tail\u003climit) throw Error('Invalid ZIP directory');\n  const entries=u16(tail+10);\n  if (entries>4096 || u16(tail+4) || u16(tail+6) || u16(tail+8)!==entries)\n    throw Error('Split ZIP, ZIP64 or too many members');\n  let p=u32(tail+16), total=0, root;\n  if (p+u32(tail+12)!==tail) throw Error('Invalid ZIP offsets');\n  const result = Object.create(null);\n  for (let i=0; i\u003centries; i++) {\n    if (p+46>tail || u32(p)!==0x02014b50) throw Error('Invalid ZIP member');\n    const flags=u16(p+8), method=u16(p+10), crc=u32(p+16), packed=u32(p+20), size=u32(p+24);\n    const n=u16(p+28), local=u32(p+42);\n    const nameBytes=bytes.subarray(p+46,p+46+n);\n    p+=46+n+u16(p+30)+u16(p+32);\n    if (p>tail) throw Error('Truncated ZIP directory');\n    const path = new TextDecoder().decode(nameBytes);\n    if (path.includes('__MACOSX/')) continue;\n    const file=path.split('/').at(-1);\n    if (!file.endsWith('.txt') || !tables.includes(file.slice(0,-4))) continue;\n    const table=file.slice(0,-4), dir=path.slice(0,-file.length);\n    root ??= dir;\n    if (dir!==root || Object.hasOwn(result,table) || dir.split('/').includes('..'))\n      throw Error('Duplicate or ambiguous GTFS paths: '+file);\n    if ((flags & 1) || ![0,8].includes(method)) throw Error('Unsupported ZIP compression/encryption');\n    total+=size;\n    if (total>MAX_BYTES) throw Error('GTFS tables > 64 MiB');\n    if (local+30>tail || u32(local)!==0x04034b50 || u16(local+8)!==method || u16(local+26)!==n ||\n        !nameBytes.every((b,i)=>b===bytes[local+30+i])) throw Error('Invalid ZIP local header');\n    const start=local+30+n+u16(local+28);\n    if (start+packed>u32(tail+16)) throw Error('Truncated ZIP data');\n    const payload=bytes.subarray(start,start+packed);\n    const raw=method===0 ? payload : await inflate(payload,size);\n    if (raw.length!==size || crc32(raw)!==crc) throw Error(file+': ZIP checksum mismatch');\n    result[table]=decoder.decode(raw);\n  }\n  if (p!==tail || !result.stops) throw Error('Expected one GTFS ZIP with stops.txt');\n  return result;\n}\n\n// Explicit state machine so that quotes, embedded commas and line breaks are unambiguous.\nfunction* csv(text, file='CSV') {\n  let row=[], value='', state=0, line=1;\n  for (let i=text.charCodeAt(0)===65279 ? 1:0; i\u003c=text.length; i++) {\n    const ch=text[i];\n    if (state===1) {\n      if (ch===undefined) throw Error(file+': unclosed quote at '+line);\n      if (ch==='\"') {\n        if (text[i+1]==='\"') { value+='\"'; i++; }\n        else state=2;\n      } else value+=ch;\n    } else if (ch===',' || ch==='\\r' || ch==='\\n' || ch===undefined) {\n      if (row.length>=1024) throw Error(file+': too many columns');\n      row.push(value); value=''; state=0;\n      if (ch===',') continue;\n      if (ch==='\\r' && text[i+1]==='\\n') i++;\n      if (row.length>1 || row[0]!=='') yield row;\n      row=[]; line++;\n    } else if (ch==='\"' && !value && state===0) state=1;\n    else if (state===2 || ch==='\"') throw Error(file+': invalid quotation at '+line);\n    else value+=ch;\n    if (value.length>131072) throw Error(file+': field too long');\n  }\n}\nfunction* records(files, table, required, optional=false) {\n  const name=table+'.txt';\n  if (files[table]==null && optional) return;\n  if (typeof files[table]!=='string') throw Error('Missing '+name);\n  const it=csv(files[table], name);\n  const header=it.next().value?.map(s=>s.trim());\n  if (!header || header.includes('') || new Set(header).size!==header.length)\n    throw Error(name+': missing or duplicate column');\n  for (const key of required.split(' ').filter(Boolean)) if (!header.includes(key))\n    throw Error(name+': missing '+key);\n  let index=1;\n  for (const cells of it) {\n    index++;\n    if (cells.length!==header.length) throw Error(name+': wrong column count on record '+index);\n    const row=Object.create(null);\n    for (let i=0; i\u003cheader.length; i++) row[header[i]]=cells[i].trim();\n    yield row;\n  }\n}\n\n\n\nfunction time(value) {\n  const parts=typeof value==='string' && /^(\\d{1,2}):([0-5]\\d):([0-5]\\d)$/.exec(value);\n  if (!parts) throw Error('Expected HH:MM:SS, got '+String(value).slice(0,50));\n  return +parts[1]*3600 + +parts[2]*60 + +parts[3];\n}\nfunction clock(s) {\n  return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');\n}\nfunction dateKey(s) {\n  if (typeof s!=='string' || !/^(\\d{8}|\\d{4}-\\d{2}-\\d{2})$/.test(s)) throw Error('Invalid date: '+s);\n  const key=s.replaceAll('-','');\n  const iso=key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6);\n  if (!Number.isFinite(Date.parse(iso)) || new Date(iso).toISOString().slice(0,10)!==iso)\n    throw Error('Invalid date: '+s);\n  return key;\n}\nfunction natural(s, field) {\n  if (!/^\\d+$/.test(s) || !Number.isSafeInteger(+s)) throw Error('Invalid '+field+': '+s);\n  return +s;\n}\nfunction insert(map, id, value, field) {\n  if (!id || map.has(id)) throw Error('Missing or duplicate '+field+': '+id);\n  map.set(id,value);\n}\nfunction lookup(map,id,field) {\n  if (!map.has(id)) throw Error('Unknown '+field+': '+id);\n  return map.get(id);\n}\nconst days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];\nfunction calendar(files,date) {\n  const key=dateKey(date);\n  const active=new Set(), known=new Set(), seen=new Set();\n  const day=days[new Date(key.slice(0,4)+'-'+key.slice(4,6)+'-'+key.slice(6)).getUTCDay()];\n  let earliest='99999999',latest='00000000';\n  for (const row of records(files,'calendar','service_id start_date end_date '+days.join(' '),true)) {\n    const id=row.service_id, a=dateKey(row.start_date), b=dateKey(row.end_date);\n    if (a>b || !id || known.has(id) || days.some(d=>!['0','1'].includes(row[d]))) throw Error('Invalid calendar: '+id);\n    known.add(id);\n    if (a\u003cearliest) earliest=a;\n    if (b>latest) latest=b;\n    if (key>=a && key\u003c=b && row[day]==='1') active.add(id);\n  }\n  for (const row of records(files,'calendar_dates','service_id date exception_type',true)) {\n    const id=row.service_id, on=dateKey(row.date);\n    if (!id || !['1','2'].includes(row.exception_type)) throw Error('Invalid calendar_dates: '+id);\n    known.add(id);\n    if (on\u003cearliest) earliest=on;\n    if (on>latest) latest=on;\n    if (on!==key) continue;\n    if (seen.has(id)) throw Error('Duplicate service exception: '+id);\n    seen.add(id);\n    if (row.exception_type==='1') active.add(id); else active.delete(id);\n  }\n  if (!known.size) throw Error('Missing service calendar');\n  if (key\u003cearliest || key>latest) throw Error('Date outside service calendar: '+date+' ('+earliest+'–'+latest+')');\n  return {active,known};\n}\nfunction stopIndex(files) {\n  const stops=new Map();\n  for (const r of records(files,'stops','stop_id stop_name')) {\n    const id=r.stop_id, type=r.location_type||'0';\n    insert(stops,id,{id,name:r.stop_name||id,type,parent:r.parent_station,children:[]},'stop_id');\n  }\n  for (const stop of stops.values()) if (stop.type==='0' && stop.parent) {\n    const parent=lookup(stops,stop.parent,'parent_station');\n    if (parent.type!=='1') throw Error('Invalid parent_station: '+stop.parent);\n    parent.children.push(stop.id);\n  }\n  return stops;\n}\nfunction platforms(stops,id) {\n  const stop=lookup(stops,id,'stop_id');\n  if (stop.type==='0') return [id];\n  if (stop.type==='1' && stop.children.length) return stop.children;\n  throw Error('No platform at '+id);\n}\n\nfunction transferRules(files,stops,trips,routes,warnings) {\n  const links=new Map();\n  let count=0;\n  for (const r of records(files,'transfers','from_stop_id to_stop_id transfer_type',true)) {\n    const kind=r.transfer_type||'0';\n    if (!['0','1','2','3'].includes(kind)) throw Error('Unsupported transfer_type: '+kind);\n    if (kind==='1') warnings.add('TIMED_AS_SCHEDULED');\n    const floor=kind==='2' || r.min_transfer_time ? natural(r.min_transfer_time,'min_transfer_time'):0;\n    for (const side of ['from','to']) {\n      const tid=r[side+'_trip_id'], rid=r[side+'_route_id'];\n      if (rid) lookup(routes,rid,'route_id');\n      if (tid && lookup(trips,tid,'trip_id').route!==rid && rid) throw Error('Trip/route mismatch: '+tid);\n    }\n    const a=r.from_trip_id, b=r.to_trip_id, x=r.from_route_id, y=r.to_route_id;\n    const rank=a&&b ? 5 : (a&&y)||(b&&x) ? 4 : a||b ? 3 : x&&y ? 2 : x||y ? 1 : 0;\n    const rule={kind,floor,rank,a,b,x,y};\n    const targets=platforms(stops,r.to_stop_id);\n    for (const from of platforms(stops,r.from_stop_id)) {\n      if (!links.has(from)) links.set(from,new Map());\n      const dests=links.get(from);\n      for (const to of targets) {\n        if (++count>250000) throw Error('Too many expanded transfer pairs');\n        if (!dests.has(to)) dests.set(to,[]);\n        dests.get(to).push(rule);\n      }\n    }\n  }\n  for (const stop of stops.values()) if (stop.type==='0') {\n    if (!links.has(stop.id)) links.set(stop.id,new Map());\n    const dests=links.get(stop.id);\n    if (!dests.has(stop.id)) dests.set(stop.id,[]);\n  }\n  return links;\n}\nfunction board(value) {\n  if (!/^[0123]?$/.test(value||'')) throw Error('Invalid pickup/drop-off value');\n  return !value || value==='0';\n}\n\n// Compile one service day. The numeric time axis deliberately never folds at midnight.\nfunction compileFeed(files,date) {\n  const {active,known}=calendar(files,date);\n  const stops=stopIndex(files), routes=new Map(), trips=new Map(), warnings=new Set();\n  const timezones=new Set();\n  for (const row of records(files,'agency','agency_timezone')) {\n    if (!row.agency_timezone) throw Error('Missing agency_timezone');\n    timezones.add(row.agency_timezone);\n  }\n  if (timezones.size!==1) throw Error('Expected one agency timezone');\n  if (files.pathways) warnings.add('PATHWAYS_NOT_ROUTED');\n  for (const r of records(files,'routes','route_id'))\n    insert(routes,r.route_id,r.route_short_name||r.route_long_name||r.route_id,'route_id');\n  for (const r of records(files,'trips','trip_id route_id service_id')) {\n    if (!known.has(r.service_id)) throw Error('Unknown service_id: '+r.service_id);\n    const trip={id:r.trip_id,route:r.route_id,label:lookup(routes,r.route_id,'route_id'),\n      active:active.has(r.service_id),calls:[],runs:[]};\n    insert(trips,r.trip_id,trip,'trip_id');\n  }\n  const links=transferRules(files,stops,trips,routes,warnings);\n  let inputCalls=0;\n  for (const r of records(files,'stop_times','trip_id stop_sequence stop_id arrival_time departure_time')) {\n    const trip=lookup(trips,r.trip_id,'trip_id');\n    if (!trip.active) continue;\n    if (++inputCalls>1000000) throw Error('More than 1,000,000 active stop times');\n    if (r.start_pickup_drop_off_window || r.end_pickup_drop_off_window || !r.stop_id)\n      throw Error('Unsupported flexible service: '+trip.id);\n    const s=lookup(stops,r.stop_id,'stop_id');\n    if (s.type!=='0') throw Error('Not a boarding stop: '+s.id);\n    if (r.timepoint==='0') warnings.add('ESTIMATED_TIMES');\n    if ([r.pickup_type,r.drop_off_type].some(v=>v==='2'||v==='3')) warnings.add('REQUEST_STOPS_EXCLUDED');\n    const seq=natural(r.stop_sequence,'stop_sequence');\n    if (!r.arrival_time || !r.departure_time) throw Error('Missing time on '+trip.id+' at '+s.id);\n    trip.calls.push({stop:s.id,seq,arr:time(r.arrival_time),dep:time(r.departure_time),\n      pickup:board(r.pickup_type),drop:board(r.drop_off_type)});\n  }\n  for (const r of records(files,'frequencies','trip_id start_time end_time headway_secs',true)) {\n    const trip=lookup(trips,r.trip_id,'trip_id');\n    if (!trip.active) continue;\n    if (r.exact_times!=='1') throw Error('Non-exact frequency: '+trip.id);\n    const start=time(r.start_time), end=time(r.end_time), step=natural(r.headway_secs,'headway_secs');\n    if (!step || end\u003c=start) throw Error('Invalid frequency: '+trip.id);\n    trip.runs.push({start,end,step});\n  }\n  let calls=0;\n  const runs=[];\n  for (const trip of trips.values()) {\n    if (!trip.active) continue;\n    const list=trip.calls.sort((a,b)=>a.seq-b.seq);\n    if (list.length\u003c2) throw Error('Too few stop times: '+trip.id);\n    for (let i=0;i\u003clist.length;i++) {\n      const c=list[i], prev=list[i-1];\n      if (c.arr>c.dep || (prev && (c.seq===prev.seq || c.arr\u003cprev.dep)))\n        throw Error('Invalid sequence/times: '+trip.id+' at '+c.stop);\n    }\n    function add(offset) {\n      calls+=list.length;\n      if (calls>1000000) throw Error('More than 1,000,000 expanded stop times');\n      if (list.at(-1).dep+offset>=360000) throw Error('Time exceeds 99:59:59');\n      runs.push({trip,offset});\n    }\n    if (!trip.runs.length) add(0);\n    let prev=-1;\n    for (const f of trip.runs.sort((a,b)=>a.start-b.start)) {\n      if (f.start\u003cprev) throw Error('Overlapping frequencies: '+trip.id);\n      prev=f.end;\n      for (let t=f.start;t\u003cf.end;t+=f.step) add(t-list[0].dep);\n    }\n  }\n  if (!runs.length) warnings.add('NO_ACTIVE_TRIPS');\n  return {date,stops,links,runs,timezone:[...timezones][0],warnings:[...warnings],calls};\n}\n\n\n\n// Compare by earliest arrival, then fewest rides, then latest departure.\nfunction better(a,b) {\n  if (!a || !b) return a||b;\n  if (a.arrival!==b.arrival) return a.arrival\u003cb.arrival ? a:b;\n  if (a.rides!==b.rides) return a.rides\u003cb.rides ? a:b;\n  return a.dep>b.dep ? a:b;\n}\nfunction firstAtOrAfter(entries,t) {\n  let lo=0,hi=entries.length;\n  while (lo\u003chi) {\n    const mid=(lo+hi)>>>1;\n    if (entries[mid].dep\u003ct) lo=mid+1; else hi=mid;\n  }\n  return lo;\n}\nfunction indexDepartures(map) {\n  for (const entries of map.values()) {\n    entries.sort((a,b)=>a.dep-b.dep);\n    let best=null;\n    for (let i=entries.length-1;i>=0;i--) {\n      best=better(entries[i],best);\n      entries[i].best=best;\n    }\n  }\n}\nfunction selectRule(rules,a,b) {\n  let chosen=null, tied=false;\n  for (const r of rules) {\n    if ((r.a && r.a!==a.id) || (r.b && r.b!==b.id) ||\n        (r.x && r.x!==a.route) || (r.y && r.y!==b.route)) continue;\n    if (!chosen || r.rank>chosen.rank) { chosen=r; tied=false; }\n    else if (r.rank===chosen.rank) tied=true;\n  }\n  if (tied) throw Error('Ambiguous transfer: '+a.id+' → '+b.id);\n  return chosen;\n}\nfunction onward(feed,prev,run,stop,at,buffer,budget) {\n  let best=null;\n  for (const [target,rules] of feed.links.get(stop)) {\n    const entries=prev.get(target);\n    if (!entries) continue;\n    // Most stops have no filters. One binary search is sufficient in that case.\n    if (rules.length===0 || (rules.length===1 && !rules[0].rank)) {\n      const rule=rules[0];\n      if (rule?.kind==='3') continue;\n      const ready=at+Math.max(buffer,rule?.floor||0);\n      const take=entries[firstAtOrAfter(entries,ready)]?.best;\n      if (take) best=better(take,best);\n    } else {\n      for (let i=firstAtOrAfter(entries,at+buffer);i\u003centries.length;i++) {\n        const entry=entries[i];\n        if (best && entry.dep>best.arrival) break;\n        if ((budget.left-=rules.length)>0) {\n          const rule=selectRule(rules,run.trip,entry.run.trip);\n          if (!rule && stop!==target) continue;\n          if (rule?.kind==='3' || at+(rule?.floor||0)>entry.dep) continue;\n          best=better(entry,best);\n        } else throw Error('Too many scoped transfer comparisons, use a smaller feed');\n      }\n    }\n  }\n  return best;\n}\n\n// Each round considers one more vehicle. Scanning backwards keeps through-rides\n// independent of pickup/drop-off restrictions at intermediate stops.\nfunction profile(feed,from,to,buffer,maxTransfers) {\n  const origins=platforms(feed.stops,from), ends=new Set(platforms(feed.stops,to));\n  if (origins.some(id=>ends.has(id))) throw Error('Origin overlaps destination');\n  let prev=new Map();\n  const budget={left:25000000};\n  for (let round=0;round\u003c=maxTransfers;round++) {\n    const next=new Map();\n    for (const run of feed.runs) {\n      const calls=run.trip.calls;\n      let tail=null;\n      for (let i=calls.length-1;i>=0;i--) {\n        const c=calls[i], at=c.arr+run.offset;\n        if (tail && c.pickup) {\n          if (!next.has(c.stop)) next.set(c.stop,[]);\n          next.get(c.stop).push({run,from:c.stop,dep:c.dep+run.offset,...tail});\n        }\n        if (!c.drop) continue;\n        let after=null;\n        if (!ends.has(c.stop)) {\n          if (!round) continue;\n          after=onward(feed,prev,run,c.stop,at,buffer,budget);\n          if (!after) continue;\n        }\n        const arrival=after?.arrival??at, rides=1+(after?.rides||0);\n        if (!tail || arrival\u003ctail.arrival || (arrival===tail.arrival && rides\u003ctail.rides))\n          tail={to:c.stop,arr:at,arrival,rides,next:after};\n      }\n    }\n    indexDepartures(next);\n    prev=next;\n  }\n  const starts=origins.flatMap(id=>prev.get(id)||[]);\n  indexDepartures(new Map([[from,starts]]));\n  return {\n    events:starts.map(e=>e.dep),\n    at(t) { return starts[firstAtOrAfter(starts,t)]?.best||null; }\n  };\n}\n\nfunction itinerary(feed,entry) {\n  if (!entry) return null;\n  const legs=[];\n  for (let p=entry;p;p=p.next) {\n    const trip=p.run.trip;\n    legs.push({trip:trip.id,route:trip.route,label:trip.label,\n      from:p.from,fromName:feed.stops.get(p.from).name,to:p.to,toName:feed.stops.get(p.to).name,\n      departure:clock(p.dep),arrival:clock(p.arr),waitSec:p.next?p.next.dep-p.arr:null});\n  }\n  return {arrival:clock(entry.arrival),legs};\n}\n\n\n\n\n\n\nfunction fields(obj,keys) {\n  if (!obj || typeof obj!=='object' || Array.isArray(obj)) throw Error('Expected a JSON object');\n  for (const k of Object.keys(obj)) if (!keys.includes(k)) throw Error('Unknown option: '+k);\n}\nfunction validateCheck(c) {\n  fields(c,['id','from','to','afterFrom','afterTo','start','end','minTransferSec','maxTransfers','toleranceSec','arriveBy']);\n  for (const key of ['id','from','to','afterFrom','afterTo']) {\n    if (key.startsWith('after') && !(key in c)) continue;\n    if (typeof c[key]!=='string' || !c[key].trim()) throw Error('Missing or invalid '+key);\n  }\n  if (!/^[a-zA-Z0-9._-]{1,60}$/.test(c.id)) throw Error('Invalid check id');\n  if (time(c.end)\u003c=time(c.start)) throw Error('Expected start \u003c end (use 24:xx:xx after midnight)');\n  if ('arriveBy' in c) time(c.arriveBy);\n  for (const [key,max] of [['maxTransfers',4],['toleranceSec',359999],['minTransferSec',86400]])\n    if (!Number.isInteger(c[key]) || c[key]\u003c0 || c[key]>max) throw Error('Invalid '+key+' (0–'+max+')');\n}\nfunction compareCheck(before,after,c) {\n  validateCheck(c);\n  if (before.timezone!==after.timezone) throw Error('Mismatched agency timezones');\n  const from=c.afterFrom??c.from, to=c.afterTo??c.to;\n  const old=profile(before,c.from,c.to,c.minTransferSec,c.maxTransfers);\n  const revised=profile(after,from,to,c.minTransferSec,c.maxTransfers);\n  const lo=time(c.start), hi=time(c.end), deadline=c.arriveBy ? time(c.arriveBy):null;\n  // A departure at second d is still catchable at d. It disappears at d + 1.\n  const edges=new Set([lo,hi]);\n  for (const p of [old,revised]) for (const d of p.events) if (d>=lo && d\u003chi-1) edges.add(d+1);\n  const cuts=[...edges].sort((a,b)=>a-b);\n  const stats={windowSec:hi-lo,baselineSec:0,failedSec:0,lostSec:0,deadlineMissSec:0,\n    improvedSec:0,gainedSec:0,slowerSec:0,maxDelaySec:0,maxSavingSec:0};\n  const intervals=[];\n  let lastA,lastB;\n  for (let i=1;i\u003ccuts.length;i++) {\n    const start=cuts[i-1], end=cuts[i], length=end-start;\n    const a=old.at(start), b=revised.at(start);\n    if (i>1 && a===lastA && b===lastB) {\n      const prev=intervals.at(-1);\n      prev.end=clock(end); prev.durationSec+=length;\n      continue;\n    }\n    lastA=a; lastB=b;\n    const delta=a&&b ? b.arrival-a.arrival : null;\n    const missed=!!a && deadline!==null && a.arrival\u003c=deadline && (!b || b.arrival>deadline);\n    const fail=!!a && (!b || delta>c.toleranceSec || missed);\n    const change=!a ? (b?'gained':'neither') : !b ? 'lost' :\n      delta>0?'slower':delta\u003c0?'faster':'same';\n    intervals.push({start:clock(start),end:clock(end),durationSec:length,change,\n      delaySec:delta,missedDeadline:missed,failed:fail,before:itinerary(before,a),after:itinerary(after,b)});\n  }\n  let worst=0;\n  const score=r=>[r.failed?1:0,r.change==='lost'?1:0,r.missedDeadline?1:0,\n    r.change==='gained'?1:0,r.failed?r.delaySec||0:Math.abs(r.delaySec||0),r.durationSec];\n  function moreSevere(a,b) {\n    const x=score(a), y=score(b);\n    for (let i=0;i\u003cx.length;i++) if (x[i]!==y[i]) return x[i]>y[i];\n    return false;\n  }\n  for (const [i,r] of intervals.entries()) {\n    const n=r.durationSec;\n    if (r.before) stats.baselineSec+=n;\n    if (r.failed) stats.failedSec+=n;\n    if (r.missedDeadline) stats.deadlineMissSec+=n;\n    if (r.change==='lost') stats.lostSec+=n;\n    if (r.change==='gained') stats.gainedSec+=n;\n    if (r.change==='faster') stats.improvedSec+=n;\n    if (r.change==='slower') stats.slowerSec+=n;\n    stats.maxDelaySec=Math.max(stats.maxDelaySec,r.delaySec??0);\n    stats.maxSavingSec=Math.max(stats.maxSavingSec,-(r.delaySec??0));\n    if (moreSevere(r,intervals[worst])) worst=i;\n  }\n  const status=stats.baselineSec===0?'NO_BASELINE':stats.failedSec?'FAIL':'PASS';\n  let sensitivity=null;\n  const focus=intervals[worst];\n  if (focus.failed && c.maxTransfers && c.minTransferSec) {\n    // A witness, not a recommendation. Keep GTFS minimums and prohibitions intact.\n    const relaxed=profile(after,from,to,0,c.maxTransfers).at(time(focus.start));\n    if (relaxed && (!focus.after || relaxed.arrival\u003ctime(focus.after.arrival))) {\n      const alt=itinerary(after,relaxed);\n      const gaps=alt.legs.slice(0,-1).map(l=>l.waitSec);\n      const wait=Math.min(...gaps);\n      if (wait\u003cc.minTransferSec) sensitivity={interval:worst,at:alt.legs[gaps.indexOf(wait)].toName,\n        waitSec:wait,shortSec:c.minTransferSec-wait,alternative:alt};\n    }\n  }\n  return {id:c.id,status,check:c,fromName:before.stops.get(c.from).name,toName:before.stops.get(c.to).name,\n    afterFromName:after.stops.get(from).name,afterToName:after.stops.get(to).name,stats,worst,sensitivity,intervals};\n}\nfunction runChecks(before,after,config) {\n  fields(config,['beforeDate','afterDate','checks']);\n  if (before.date!==config.beforeDate || after.date!==config.afterDate) throw Error('Service dates do not match');\n  if (!Array.isArray(config.checks) || !config.checks.length || config.checks.length>100)\n    throw Error('Expected 1–100 checks');\n  const ids=new Set();\n  const results=config.checks.map(c=>{\n    validateCheck(c);\n    if (ids.has(c.id)) throw Error('Duplicate check id: '+c.id);\n    ids.add(c.id);\n    return compareCheck(before,after,c);\n  });\n  const summary=feed=>({date:feed.date,timezone:feed.timezone,runs:feed.runs.length,calls:feed.calls,warnings:feed.warnings});\n  return {schemaVersion:1,before:summary(before),after:summary(after),\n    status:results.some(r=>r.status==='NO_BASELINE')?'NO_BASELINE':results.some(r=>r.status==='FAIL')?'FAIL':'PASS',results};\n}\nfunction compare(filesA,filesB,config) {\n  return runChecks(compileFeed(filesA,config.beforeDate),compileFeed(filesB,config.afterDate),config);\n}\n\n// Report only validated identifiers, dates, counts and clocks in CI Markdown.\n// Names, trip IDs and full witness itineraries remain available in JSON.\nfunction markdown(report) {\n  const lines=['# Norikae CI · '+report.status,'',\n    report.before.date+' → '+report.after.date+' · Service-day seconds · End times are exclusive.','',\n    '| Check | Result | Failed / window (s) | Lost (s) | Max delay (s) | Focus interval | Arrival before → after |',\n    '|---|---|---:|---:|---:|---|---|'];\n  for (const r of report.results) {\n    const f=r.intervals[r.worst], s=r.stats;\n    lines.push('| \\x60'+r.id+'\\x60 | '+r.status+' | '+s.failedSec+' / '+s.windowSec+' | '+s.lostSec+' | '+\n      s.maxDelaySec+' | '+f.start+' → '+f.end+' | '+(f.before?.arrival||'—')+' → '+(f.after?.arrival||'—')+' |');\n  }\n  lines.push('');\n  for (const r of report.results) {\n    const s=r.sensitivity;\n    if (s) lines.push('- \\x60'+r.id+'\\x60 at '+r.intervals[s.interval].start+': alternative with a '+s.waitSec+\n      ' s connection ('+s.shortSec+' s below the requested buffer). Sensitivity only.');\n    if (r.stats.deadlineMissSec) lines.push('- \\x60'+r.id+'\\x60: newly misses deadline for '+r.stats.deadlineMissSec+' s of ready times.');\n    if (r.status==='NO_BASELINE') lines.push('- \\x60'+r.id+'\\x60: no reachable baseline journey. Check dates, stops and window.');\n  }\n  for (const side of ['before','after']) for (const warning of report[side].warnings) lines.push('- '+side+': '+warning);\n  lines.push('','Durations measure origin-ready times, not riders. Same stop or explicit transfers only. No adjacent service days.');\n  return lines.join('\\n')+'\\n';\n}\n\nlet sources, feeds, names, sample;\nfunction catalog(files) {\n  const index=stopIndex(files);\n  return [...index.values()].filter(s=>s.type==='0' || (s.type==='1' && s.children.length)).map(s=>[s.id,s.name]);\n}\nself.onmessage=async({data:m})=>{\n  try {\n    if (['demo','mito','load'].includes(m.action)) {\n      const fixture=m.action==='mito'?mito:m.action==='demo'?demo:null;\n      const candidate=fixture ? fixture.files : await Promise.all(m.files.map(async f=>{\n        if (!f || f.size>MAX_BYTES) throw Error('Select two ZIP files ≤64 MiB each');\n        return readZip(new Uint8Array(await f.arrayBuffer()));\n      }));\n      const choices=candidate.map(catalog);\n      sources=candidate; feeds=null; sample=fixture?m.action:false;\n      names=sample?['before.zip','after.zip']:m.files.map(f=>f.name);\n      self.postMessage({type:'ready',names,choices,sample,config:fixture?.config||null});\n      return;\n    }\n    const config=m.config;\n    if (!feeds || feeds[0].date!==config.beforeDate || feeds[1].date!==config.afterDate) {\n      feeds=null;\n      feeds=[compileFeed(sources[0],config.beforeDate),compileFeed(sources[1],config.afterDate)];\n    }\n    const report=runChecks(feeds[0],feeds[1],config);\n    self.postMessage({type:'report',report,config,markdown:markdown(report)});\n  } catch(e) {\n    self.postMessage({type:'error',message:String(e.message).slice(0,400)});\n  }\n};\n";
+const $=id=>document.getElementById(id);
+let lang='ja', state=null, active=0, selected=0, worker, sources=null, pending=false;
+const t=(ja,en)=>lang==='ja'?ja:en;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={
+  lock:'M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 2.83c-.8.35-1 .7-1 2M12 17h.01',
+  edit:'M4 16l12-12 4 4L8 20H4zM13 7l4 4',
+  upload:'M4 15v5h16v-5M12 16V3M7 8l5-5 5 5',
+  download:'M4 15v5h16v-5M12 3v13M7 11l5 5 5-5',
+  plus:'M12 5v14M5 12h14',arrow:'M3 12h17M14 6l6 6-6 6',
+  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',close:'M6 6l12 12M6 18L18 6',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+  alert:'M12 3L2 21H22ZM12 9v5M12 17h.01'
+};
+function icon(id) {
+  return '<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg></i>';
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+function localize() {
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-ja]').forEach(el=>el.textContent=el.dataset[lang]);
+  $('lang').textContent=t('EN','日本語');
+  $('add').ariaLabel=t('検査区間を追加','Add a check');
+  $('dates').innerHTML=state?esc(state.config.beforeDate)+icon('arrow')+esc(state.config.afterDate):t('新旧の運行日を指定してください','Select two service dates');
+  $('sample').textContent=sources?.sample==='mito'?t('水戸駅 · 2本抜粋','Mito · Two trains'):sources?.sample?t('みどり鉄道 · 架空デモ','Midori · Demo'):t('ローカルデータ','Local data');
+  if (state) render();
+}
+$('lang').onclick=()=>{lang=t('en','ja');localize();};
+function label(id) {
+  if (!sources?.sample) return id;
+  const labels={
+    'mito-180':t('乗換3分の想定','3 min buffer'),
+    'mito-240':t('乗換4分の想定','4 min buffer'),
+    school:t('朝の通学','School run'),
+    'last-bus':t('最終バス','Last bus'),
+    express:t('夕方の快速','Evening express')
+  };
+  return Object.hasOwn(labels,id)?labels[id]:id;
+}
+const seconds=x=>x.split(':').map(Number).reduce((a,b)=>a*60+b);
+const hhmm=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':');
+const short=s=>s.replace(/^(\d+:\d\d):00$/,'$1');
+const endpoint=r=>hhmm(seconds(r.end)-1);
+function duration(sec,html=false) {
+  const unit=s=>html?'<em>'+s+'</em>':s;
+  const m=Math.floor(sec/60), s=sec%60;
+  return (m?m+unit(t('分','m')):'')+(s||!m?s+unit(t('秒','s')):'');
+}
+function tag(status,wide=false) {
+  const fail=status==='FAIL', warn=status==='NO_BASELINE';
+  return '<span class="tag '+(warn?'warn':fail?'bad':'')+'">'+(warn?t('比較不能','No baseline'):
+    fail?(wide?t('要確認','Review'):t('注意','Fail')):t('合格','Pass'))+'</span>';
+}
+function recovery() {
+    $('notice').hidden=false;
+    $('notice').innerHTML='<button id="retry">'+t('条件を入力','Set rules')+'</button> <button id="back">'+t('デモに戻る','Load sample')+'</button>';
+    $('retry').onclick=()=>editCheck(true); $('back').onclick=demoMode;
+}
+function showError(e) {
+  if (sources && !state && !sources.sample) recovery();
+  $('busy').hidden=true;
+  const m=String(e?.message||e);
+  const msg=t('検査を完了できませんでした。','Review could not be completed. ')+(state?t('前回の結果を表示しています。','Showing the previous result. '):'');
+  const tips=[
+    [/outside service calendar/,'指定日がデータの対象期間外です。運行日を変更してください。'],
+    [/Missing time/,'時刻が空欄の便には対応していません。'],
+    [/frequency|transfer_type|flexible/,'このデータには未対応の運行方式が含まれます。'],
+    [/start < end/,'終了時刻を開始より後にしてください。深夜は24時以上で指定できます。'],
+    [/HH:MM:SS/,'時刻を 07:30:00 の形式で入力してください。'],
+    [/Unknown stop_id/,'停留所IDを確認してください。新旧で異なる場合は改正後のIDも指定できます。'],
+    [/overlaps/,'出発地と到着地には異なる駅を指定してください。']
+  ];
+  $('error').textContent=msg+(lang==='ja'?(tips.find(a=>a[0].test(m))?.[1]||''):'')+'\n'+m;
+  $('error').hidden=false;
+  $('error').scrollIntoView({block:'nearest'});
+}
+function startWorker() {
+  if (worker) worker.terminate();
+  const url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
+  worker=new Worker(url); URL.revokeObjectURL(url);
+  worker.onerror=event=>showError(event.message||'Worker failed');
+  worker.onmessage=({data})=>{
+    $('busy').hidden=true;
+    if (data.type==='error') return showError(data.message);
+    if (data.type==='ready') {
+      state=null; sources=data; active=0; $('workspace').hidden=true; $('notice').hidden=true;
+      localize();
+      if (sources.sample) return send({action:'review',config:data.config});
+      if (pending) return send({action:'review',config:pending});
+      return editCheck(true);
+    }
+    if (data.type==='report') {
+      state=data; state.edited=JSON.stringify(state.config)!==JSON.stringify(sources.config);
+      active=Math.min(active,data.report.results.length-1);
+      selected=data.report.results[active].worst;
+      $('workspace').hidden=false; localize();
+    }
+  };
+}
+function send(msg) {
+  $('error').hidden=true; $('busy').hidden=false; worker.postMessage(msg);
+}
+function demoMode() { pending=false; send({action:'demo'}); }
+$('reset').onclick=demoMode;
+$('mito').onclick=()=>{pending=false;send({action:'mito'});};
+$('cancel').onclick=()=>{startWorker();demoMode();};
+function modal(heading,html) {
+  $('heading').textContent=heading; $('body').innerHTML=html;
+  if (!$('modal').open) $('modal').showModal();
+}
+$('close').onclick=()=>$('modal').close();
+$('modal').onclose=()=>{
+  if (state || !sources || sources.sample || !$('busy').hidden) return;
+  recovery();
+};
+function getResult() { return state.report.results[active]; }
+function render() {
+  const {results,before,after}=state.report;
+  const r=getResult(), c=r.check, stats=r.stats;
+  const warnings=[...new Set([...before.warnings,...after.warnings])];
+  $('mito').hidden=sources.sample!=='demo';
+  $('reset').hidden=sources.sample==='demo' && !state.edited;
+  const isMito=sources.sample==='mito';
+  $('notice').hidden=!warnings.length && !isMito;
+  const warningText={
+    NO_ACTIVE_TRIPS:t('運行便がない日があります。','No active trips on one date.'),
+    TIMED_AS_SCHEDULED:t('接続待ちは時刻表どおりに判定します。','Timed transfers use published times.'),
+    REQUEST_STOPS_EXCLUDED:t('予約制の乗降は除外しています。','Request boarding/alighting excluded.'),
+    ESTIMATED_TIMES:t('概算時刻を含みます。','Includes estimated times.'),
+    PATHWAYS_NOT_ROUTED:t('構内経路は計算対象外です。','Pathways are not routed.')
+  };
+  $('notice').textContent=(isMito?t('JR東日本水戸支社の2026年3月改正発表（3ページ）から2本の時刻だけを再構成。乗換条件と日付は検査用の仮定です。「到達不可」はこの2本に限った結果です。','Reconstructed from two trains in JR East Mito’s March 2026 announcement, page 3. Buffers and dates are assumptions. “No journey” only concerns this pair.')+' ': '')+warnings.map(w=>warningText[w]||w).join(' ');
+  $('count').textContent=results.length;
+  $('list').innerHTML=results.map((x,i)=>'<button class="case" data-n="'+i+'" aria-pressed="'+(i===active)+'"><div class="caseTop"><b>'+
+    esc(label(x.id))+'</b>'+tag(x.status)+'</div><div class="route">'+esc(x.fromName)+' → '+esc(x.toName)+'</div></button>').join('');
+  $('list').querySelectorAll('button').forEach(el=>el.onclick=()=>{
+    active=+el.dataset.n; selected=getResult().worst; render();
+    const item=$('list').children[active]; item.focus({preventScroll:true});
+    item.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
+  $('rules').innerHTML=[
+    [t('検査時間','Window'),short(c.start)+'–'+short(c.end)],
+    [t('乗換時間','Min. transfer'),duration(c.minTransferSec)],
+    [t('乗換上限','Transfers'),c.maxTransfers+t('回','')],
+    [t('許容する遅れ','Tolerance'),duration(c.toleranceSec)],
+    [t('到着目標','Arrive by'),c.arriveBy?short(c.arriveBy):'—']
+  ].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('');
+  const metric=(name,num,cls='')=>'<div class="metric"><p>'+name+'</p><span class="value '+cls+'">'+num+'</span></div>';
+  const lost=stats.lostSec>0, gain=!stats.slowerSec && !lost && stats.maxSavingSec>0;
+  const first=lost?metric(t('到達不可の時間幅','Lost window'),duration(stats.lostSec,true),'red'):
+    gain?metric(t('最大短縮','Max. saving'),'−'+duration(stats.maxSavingSec,true),'green'):
+    metric(t('最大の到着遅れ','Max. delay'),stats.baselineSec?(stats.maxDelaySec?'+':'')+duration(stats.maxDelaySec,true):'—',stats.maxDelaySec?'red':'');
+  const changed=stats.failedSec||stats.improvedSec+stats.gainedSec||stats.slowerSec;
+  const impacted=stats.failedSec?t('基準超過の時間幅','Failed window'):stats.improvedSec+stats.gainedSec?t('改善した時間幅','Better window'):t('遅くなる時間幅','Slower window');
+  const pct=(100*(lost?stats.lostSec:changed)/stats.windowSec).toFixed(1).replace(/\.0$/,'');
+  $('result').innerHTML='<div class="resultHead"><div class="pair"><h2>'+esc(r.fromName)+'</h2>'+icon('arrow')+'<h2>'+esc(r.toName)+'</h2></div>'+tag(r.status,true)+'</div>'+
+    ((r.fromName!==r.afterFromName||r.toName!==r.afterToName)?'<p class="sub">'+t('改正後 ','After ')+esc(r.afterFromName)+' → '+esc(r.afterToName)+'</p>':'')+
+    '<div class="measurements">'+first+(lost?metric(t('改正前に着けた時間幅','Baseline window'),duration(stats.baselineSec,true)):metric(impacted,duration(changed,true)))+metric(lost?t('到達不可の割合','Lost share'):t('検査時間に占める割合','Share of window'),pct+'<em>%</em>')+'</div>'+
+    '<div class="intervalTitle"><h3>'+t('駅に着く時刻ごとの影響','Impact by origin-ready time')+'</h3><div class="legend" id="legend"></div></div>'+
+    '<div class="track" id="track"></div><div class="labels" id="labels"></div><div class="focus" id="focus"></div>'+
+    '<p class="helper">'+t('棒を選ぶと、その時間帯の最速経路を表示します。割合は人数ではなく、検査時間に対する比率です。','Select a segment to inspect the fastest journey. Shares measure ready times, not people.')+'</p>';
+  const lo=seconds(c.start);
+  $('labels').innerHTML=Array.from({length:5},(_,i)=>'<span>'+short(hhmm(lo+Math.floor(stats.windowSec*i/4)))+'</span>').join('');
+  const colors={same:'#d9e4ea',slower:'#c74e3e',minor:'#f9c160',lost:'#803649',faster:'#48d7ae',neither:'#b2bfca'};
+  const names={same:t('変化なし','Same'),slower:t('遅れ','Late'),minor:t('許容内','Minor'),lost:t('到達不可','Lost'),faster:t('改善','Better'),neither:t('両方なし','Neither')};
+  const keys=new Set();
+  $('track').innerHTML=r.intervals.map((x,i)=>{
+    const key=x.change==='gained'?'faster':x.change==='slower'&&!x.failed?'minor':x.change;
+    keys.add(key);
+    const width=100*x.durationSec/stats.windowSec;
+    const msg=x.start+' – '+endpoint(x)+' · '+names[key];
+    const disp=x.delaySec?(x.delaySec>0?'+':'−')+duration(Math.abs(x.delaySec)):names[key];
+    return '<button aria-label="'+msg+'" title="'+msg+'" class="segment '+(['slower','lost'].includes(key)?'dark':'')+'" style="width:'+width+'%;--color:'+colors[key]+'">'+
+      (width>=24 && disp.length<=8 && key!=='same'?disp:'')+'</button>';
+  }).join('');
+  $('legend').innerHTML=[...keys].map(k=>'<span style="--color:'+colors[k]+'">'+names[k]+'</span>').join('');
+  [...$('track').children].forEach((el,i)=>el.onclick=()=>{selected=i; focusPanel();});
+  focusPanel();
+}
+function journey(path,after,interval) {
+  const cls=!after?'':interval.failed?'negative':(['faster','gained'].includes(interval.change)?'positive':'');
+  return '<section class="journey '+cls+'"><div class="heading"><span>'+ (after?t('改正後','After'):t('改正前','Before'))+
+    '</span><strong class="'+(cls==='negative'?'red':cls?'green':'')+'">'+(path?short(path.arrival)+t(' 着',' arrival'):t('到達不可','No journey'))+
+    '</strong></div>'+(path?path.legs.map((leg,i)=>{
+      const stop=(tm,name,pos)=>'<div class="stop"><time>'+short(tm)+'</time><div class="pin '+pos+'"></div><b>'+esc(name)+'</b></div>';
+      const timeWidth=(short(leg.arrival).length>5||short(leg.departure).length>5)?'69px':'44px';
+      return '<div class="leg" style="--clock:'+timeWidth+';--rail:' +['#008874','#4169bd','#7846ab','#b47309','#547184'][i]+'">'+
+        stop(leg.departure,leg.fromName,'top')+'<div class="stop"><time style="visibility:hidden">'+(short(leg.arrival).length>5||short(leg.departure).length>5?'00:00:00':'00:00')+'</time><div class="rail"></div><div class="lineInfo">'+esc(leg.label)+'<span>'+esc(leg.trip)+'</span></div></div>'+
+        stop(leg.arrival,leg.toName,'bottom')+'</div>'+(leg.waitSec!==null?'<div class="transfer">'+icon('clock')+t('乗換 ','Transfer ')+duration(leg.waitSec)+'</div>':'');
+    }).join(''):'<p class="empty">'+t('指定した乗換条件で、この運行日内に目的地に着く便がありません。','No journey meets these rules on this service day.')+'</p>')+'</section>';
+}
+function focusPanel() {
+  const r=getResult(), x=r.intervals[selected], s=r.sensitivity;
+  [...$('track').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)));
+  const head=t('この時間帯に駅に着いた場合','Ready at the origin during this interval');
+  const deadline=x.missedDeadline?t('到着目標 '+short(r.check.arriveBy)+' を超過','Newly misses '+short(r.check.arriveBy)):'';
+  let note='';
+  if (s && selected===s.interval) {
+    const legs=s.alternative.legs;
+    const i=legs.findIndex(l=>l.waitSec===s.waitSec);
+    const next=legs[i+1], at=esc(s.at);
+    note='<div class="why">'+icon('alert')+'<div><b>'+t(at+'での乗り換えに'+duration(s.shortSec)+'不足',
+      'Connection at '+at+' is '+duration(s.shortSec)+' short')+'</b><p>'+
+      t('改正後の別経路は'+short(legs[i].arrival)+'着 → '+short(next.departure)+'発。乗換時間は'+duration(s.waitSec)+'で、設定した'+duration(r.check.minTransferSec)+'に届きません。',
+        'A revised option arrives at '+short(legs[i].arrival)+' and departs at '+short(next.departure)+'. This leaves '+duration(s.waitSec)+' of the required '+duration(r.check.minTransferSec)+'.')+
+      '</p><details><summary>'+t('条件を緩めた参考経路','Hypothetical itinerary')+'</summary><p>'+
+      t('この区間の最初の1秒について、設定した乗換時間だけを0秒にした仮定です。実際の乗り換えは推奨しません。',
+        'At the first second of this interval, only the user buffer is set to zero. This is not a travel recommendation.')+'</p>'+
+      legs.map(l=>esc(l.fromName)+' '+short(l.departure)+' → '+esc(l.toName)+' '+short(l.arrival)+' ('+esc(l.trip)+')').join('<br>')+'</details></div></div>';
+  }
+  if (r.status==='NO_BASELINE') note='<div class="why">'+t('改正前に到達可能な便が一つもないため、合否を判定できません。','No reachable baseline across this window. This is not a pass.')+'</div>';
+  $('focus').innerHTML='<div class="intervalTitle"><b>'+x.start+' – '+endpoint(x)+'</b><div class="controls"><button id="prev" aria-label="'+t('前の時間帯','Previous interval')+'" '+(!selected?'disabled':'')+'>'+icon('left')+'</button><span>'+(selected+1)+' / '+r.intervals.length+'</span><button id="next" aria-label="'+t('次の時間帯','Next interval')+'" '+(selected===r.intervals.length-1?'disabled':'')+'>'+icon('right')+'</button></div></div>'+
+    '<p class="caption">'+head+(deadline?' · <strong class="red">'+deadline+'</strong>':'')+'</p><div class="journeys">'+journey(x.before,false,x)+journey(x.after,true,x)+'</div>'+note;
+  for (const [key,d] of [['prev',-1],['next',1]]) $(key).onclick=()=>{
+    selected+=d;focusPanel();$(key).focus({preventScroll:true});
+  };
+}
+$('load').onclick=()=>{
+  const file=(key,name,accept,required=true)=>'<label>'+name+'<input type="file" id="'+key+'" accept="'+accept+'" '+(required?'required':'')+'></label>';
+  modal(t('GTFS を読み込む','Load GTFS feeds'),'<form id="uploadForm"><p>'+t('時刻表は端末内だけで処理します。現在の検査を置き換えます。','Files stay on this device. This replaces the current review.')+'</p><div class="stack">'+
+    file('oldZip',t('改正前の ZIP','Before ZIP'),'.zip')+file('newZip',t('改正後の ZIP','After ZIP'),'.zip')+
+    file('cfg',t('検査設定 JSON（任意）','Checks JSON (optional)'),'.json',false)+
+    '<p class="helper">'+t('ZIP 1つあたり、圧縮時と対象テーブル展開時それぞれ最大64 MiB。設定を省略すると、次の画面で駅と運行日を選べます。','64 MiB per ZIP and per set of expanded tables. Without JSON, choose dates and stops next.')+'</p></div>'+
+    '<div class="actions"><button type="submit" class="primary">'+t('読み込む','Load feeds')+'</button></div></form>');
+  $('uploadForm').onsubmit=async ev=>{
+    ev.preventDefault();
+    const rules=$('cfg').files[0], files=[$('oldZip').files[0],$('newZip').files[0]];
+    $('modal').close();
+    try {
+      if (rules && rules.size>1048576) throw Error('Checks file > 1 MiB');
+      pending=rules?JSON.parse((await rules.text()).replace(/^\uFEFF/,'')):false;
+      send({action:'load',files});
+    } catch(e) {showError(e);}
+  };
+};
+function editCheck(adding) {
+  const checks=state?.config.checks||[];
+  let n=checks.length+1;
+  while (checks.some(c=>c.id==='check-'+n)) n++;
+  const c=adding?{id:'check-'+n,start:'07:00:00',end:'09:00:00',minTransferSec:120,maxTransfers:2,toleranceSec:300}:getResult().check;
+  const input=(key,title,val,type='text',attrs='required')=>'<label>'+title+'<input id="v'+key+'" value="'+esc(val)+'" type="'+type+'" '+attrs+'></label>';
+  const stop=(key,title,side)=>{
+    const options=sources.choices[side].map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+' · '+esc(id)+'</option>').join('');
+    return '<label>'+title+'<input list="options'+key+'" id="v'+key+'" autocomplete="off" value="'+esc(c[key])+'" '+
+      (side?'placeholder="'+t('変更なし','Same ID')+'"':'required')+'><datalist id="options'+key+'">'+options+'</datalist></label>';
+  };
+  const date=(k,name)=>input(k,name,state?.config[k]||'','date');
+  const integer=(k,name,max)=>input(k,name,c[k],'number','min="0" max="'+max+'" step="1" required');
+  modal(adding?t('検査区間を追加','New journey check'):t('判定条件を編集','Edit rules'),
+    '<form id="checkForm"><div class="grid">'+date('beforeDate',t('改正前の運行日','Before service date'))+
+    date('afterDate',t('改正後の運行日','After service date'))+'<p class="wide helper">'+t('運行日は全区間共通です。駅名で検索し、候補から駅IDを選んでください。','Dates apply to all checks. Search by name and choose a stop ID.')+'</p>'+
+    input('id',t('検査名（英数字・._-）','Check ID'),c.id,'text','required maxlength="60" pattern="[a-zA-Z0-9._\\-]+"')+
+    integer('maxTransfers',t('乗換上限（回）','Max transfers'),4)+
+    stop('from',t('出発地 ID','Origin ID'),0)+stop('to',t('到着地 ID','Destination ID'),0)+
+    '<details class="wide" '+(c.afterFrom||c.afterTo?'open':'')+'><summary>'+t('改正後の駅IDが異なる場合','Stop IDs changed')+'</summary><div class="grid">'+
+    stop('afterFrom',t('改正後の出発地 ID','New origin ID'),1)+stop('afterTo',t('改正後の到着地 ID','New destination ID'),1)+'</div></details>'+
+    input('start',t('開始時刻','Start time'),c.start)+input('end',t('終了時刻（含まない）','End (exclusive)'),c.end)+
+    integer('minTransferSec',t('乗換時間（秒）','Min. transfer (sec)'),86400)+integer('toleranceSec',t('許容する遅れ（秒）','Tolerance (sec)'),359999)+
+    input('arriveBy',t('到着目標（任意）','Arrive by (optional)'),c.arriveBy,'text','placeholder="08:30:00"')+
+    '<p class="helper">'+t('時刻は秒まで入力。深夜1時は 25:00:00 と指定できます。','Include seconds. Use 25:00:00 after midnight.')+'</p></div>'+
+    '<div class="actions">'+(!adding&&checks.length>1?'<button type="button" id="remove" class="red">'+t('この検査を削除','Remove check')+'</button>':'')+
+    '<button class="primary" type="submit">'+t('比較する','Compare')+'</button></div></form>');
+  const val=k=>$('v'+k).value.trim();
+  if ($('remove')) $('remove').onclick=()=>{
+    const config=structuredClone(state.config);
+    config.checks.splice(active,1); $('modal').close(); send({action:'review',config});
+  };
+  $('checkForm').onsubmit=ev=>{
+    ev.preventDefault();
+    const config={beforeDate:val('beforeDate'),afterDate:val('afterDate'),checks:[...checks]};
+    const item={};
+    for (const k of ['id','from','to','afterFrom','afterTo','start','end','arriveBy']) if (val(k)) item[k]=val(k);
+    for (const k of ['minTransferSec','toleranceSec','maxTransfers']) item[k]=Number(val(k));
+    config.checks[adding?checks.length:active]=item;
+    $('modal').close();
+    send({action:'review',config});
+    if (adding) worker.addEventListener('message',event=>{
+      if (event.data.type==='report') {
+        active=config.checks.length-1; selected=getResult().worst; render();
+        $('list').children[active].scrollIntoView({block:'nearest',inline:'nearest'});
+      }
+    },{once:true});
+  };
+}
+$('edit').onclick=()=>editCheck(false);
+$('add').onclick=()=>editCheck(true);
+function download(name,data,type) {
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const el=document.createElement('a'); el.href=url;el.download=name;el.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('save').onclick=()=>{
+  modal(t('結果・設定を保存','Export results and rules'),'<p>'+t('全区間を保存します。JSON の結果には停留所名と便IDが含まれます。','Exports all checks. Result JSON includes stop names and trip IDs.')+'</p><div class="stack">'+
+    ['report.json','summary.md','checks.json'].map((file,i)=>'<button id="save'+i+'">'+icon('download')+file+' · '+
+    [t('検査結果','Detailed results'),t('比較表','Summary'),t('再検査用の設定','Reusable rules')][i]+'</button>').join('')+'</div>');
+  $('save0').onclick=()=>download('report.json',JSON.stringify(state.report,null,2)+'\n','application/json');
+  $('save1').onclick=()=>download('summary.md',state.markdown,'text/markdown');
+  $('save2').onclick=()=>download('checks.json',JSON.stringify(state.config,null,2)+'\n','application/json');
+};
+$('guide').onclick=()=>modal(t('使い方と判定範囲','Guide and limits'),
+  '<div class="stack"><p>'+t('① デモでは3区間を選べます。時間帯の棒を選ぶと、改正前後の経路を確認できます。','① Pick a demo check and select a bar segment to inspect the two journeys.')+'</p><p>'+
+  t('② 新旧の GTFS Schedule ZIP を読み込み、実際の運行日、出発地、到着地を指定します。駅IDの変更にも対応します。','② Load two GTFS Schedule ZIPs and set service dates, origin and destination. New stop IDs can be mapped.')+'</p><p>'+
+  t('③ 乗れる状態で出発地に着いた時刻から、最も早く着く経路を1秒単位で比較します。同秒の発車には乗れるものとします。設定の終了時刻は含まず、画面の区間表示は両端を含みます。','③ Compares earliest arrivals for every integer second ready at the origin. Same-second boarding is allowed. Settings exclude the end. Displayed intervals include both endpoints.')+'</p><p>'+
+  t('④ 以前は着けたのに到達できない、許容秒数を超えて遅れる、以前は守れた到着目標を外すと要確認です。改正前が全時間帯で到達不可なら比較不能です。','④ Flags lost journeys, delays above tolerance and newly missed deadlines. An empty baseline is inconclusive.')+'</p><p>'+
+  t('⑤ 比較結果と設定は保存できます。元のファイルは送信も保存もされません。ページを閉じると作業内容は消えます。','⑤ Export the report and rules before closing. Files are processed in memory and are not uploaded or retained.')+'</p></div><hr><h3>'+
+  t('検査の前提','Scope')+'</h3><p>'+
+  t('同じ停留所ID、または transfers.txt に明記された乗り換えだけを使います。別ホームを自動では結びません。駅IDを端点にすると全子ホームが対象です。徒歩経路、遅延、前後の運行日は含みません。乗換時間は設定値とデータ指定の最小時間の大きい方です。','Only same-stop and explicit transfers are used. Platforms are grouped only at journey endpoints. No street walking, delays or adjacent service days. The greater of the requested buffer and the feed minimum applies.')+'</p><p>'+
+  t('時刻未設定の便、時刻が不定の頻度運行、乗り通し規則などはエラーになります。デモの駅・便・座標は架空です。','Missing times, non-exact frequencies and linked-trip rules are rejected. Demo stops, coordinates and trips are fictional.')+'</p>');
+localize();
+try {startWorker();demoMode();} catch(e) {showError(e);}
+</script>
+</body>
+</html>

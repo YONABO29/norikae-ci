@@ -1,0 +1,25 @@
+name: Journey result / 経路の判定
+description: Report an unexpected comparison. 架空の最小データで再現できます。
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove personal details, local paths and unpublished schedules. 公開できない時刻表や個人情報を添付しないでください。"
+  - type: textarea
+    id: case
+    attributes:
+      label: Minimal schedule and rule / 再現用の時刻と条件
+      description: "Use made-up IDs. Include service dates, boarding time, transfer minimum and cutoff."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs observed / 期待した結果と実際の結果
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Version and browser or Node.js version / バージョンと実行環境
+    validations:
+      required: true

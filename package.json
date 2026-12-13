@@ -1,0 +1,18 @@
+{
+  "name": "norikae-ci",
+  "version": "0.1.0",
+  "description": "Offline, second-exact GTFS journey regression tests for timetable reviews",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.15" },
+  "bin": { "norikae": "./bin/norikae.js" },
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.js",
+    "demo": "node bin/norikae.js examples/before examples/after examples/checks.json --review",
+    "bench": "node scripts/bench.js"
+  },
+  "files": ["src", "bin", "docs", "examples", "dist/norikae.html"],
+  "keywords": ["gtfs", "transit", "regression-testing", "timetable", "gtfs-jp"]
+}

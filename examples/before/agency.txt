@@ -1,0 +1,2 @@
+agency_id,agency_name,agency_url,agency_timezone,agency_lang
+MD,みどり鉄道（架空）,https://example.org/midori,Asia/Tokyo,ja

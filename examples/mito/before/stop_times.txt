@@ -1,0 +1,5 @@
+trip_id,stop_id,stop_sequence,arrival_time,departure_time
+A,H,1,10:05:00,10:05:00
+A,M,2,10:39:00,10:39:00
+B,M,1,11:05:00,11:05:00
+B,T,2,12:07:00,12:07:00

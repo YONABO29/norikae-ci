@@ -1,0 +1,31 @@
+name: Test Norikae
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node scripts/build.js
+      - run: node scripts/figure.js
+      - run: git diff --exit-code -- dist/norikae.html docs/school.svg docs/school-ja.svg
+      - run: npm test
+      - name: Check the packaged action against the known regressions
+        if: matrix.node == 24
+        uses: ./
+        with:
+          before: examples/before.zip
+          after: examples/after.zip
+          checks: examples/checks.json
+          review: 'true'

@@ -1,0 +1,13 @@
+route_id,service_id,trip_id,trip_headsign
+M,daily,M101,柿川
+M,daily,M103,柿川
+M,daily,M105,柿川
+M,daily,M107,柿川
+B,daily,B201,青葉
+B,daily,B203,青葉
+B,daily,B205,青葉
+B,daily,B207,青葉
+M,daily,M901,柿川
+M,daily,M903,柿川
+N,daily,N007,院原
+M,daily,M401,越中島

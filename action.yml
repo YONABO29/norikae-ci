@@ -1,0 +1,45 @@
+name: Norikae CI
+description: Check rider arrival times across two local GTFS schedules
+branding:
+  icon: clock
+  color: green
+inputs:
+  before:
+    description: Baseline GTFS directory or ZIP
+    required: true
+  after:
+    description: Candidate GTFS directory or ZIP
+    required: true
+  checks:
+    description: Path to journey check JSON
+    required: true
+  review:
+    description: Report regressions without failing, while keeping invalid input fatal
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - name: Compare journeys
+      shell: bash
+      env:
+        BEFORE: ${{ inputs.before }}
+        AFTER: ${{ inputs.after }}
+        CHECKS: ${{ inputs.checks }}
+        REVIEW: ${{ inputs.review }}
+      run: |
+        set -euo pipefail
+        args=("$BEFORE" "$AFTER" "$CHECKS")
+        for arg in "${args[@]}"; do
+          if [[ -z "$arg" || "$arg" == --* ]]; then echo 'Invalid input path' >&2; exit 2; fi
+        done
+        case "$REVIEW" in
+          true) args+=(--review) ;;
+          false) ;;
+          *) echo 'review must be true or false' >&2; exit 2 ;;
+        esac
+        node "$GITHUB_ACTION_PATH/bin/norikae.js" "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

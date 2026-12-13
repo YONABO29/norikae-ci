@@ -1,0 +1,7 @@
+{
+  "beforeDate": "2026-12-07",
+  "afterDate": "2026-12-14",
+  "checks": [
+    {"id":"no-journey","from":"AOB","to":"YNG","start":"12:00:00","end":"13:00:00","minTransferSec":120,"maxTransfers":2,"toleranceSec":0}
+  ]
+}

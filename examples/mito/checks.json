@@ -1,0 +1,8 @@
+{
+  "beforeDate": "2026-03-09",
+  "afterDate": "2026-03-16",
+  "checks": [
+    {"id":"mito-180","from":"H","to":"T","start":"10:00:00","end":"10:05:01","minTransferSec":180,"maxTransfers":1,"toleranceSec":0},
+    {"id":"mito-240","from":"H","to":"T","start":"10:00:00","end":"10:05:01","minTransferSec":240,"maxTransfers":1,"toleranceSec":0}
+  ]
+}

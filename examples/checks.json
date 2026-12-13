@@ -1,0 +1,25 @@
+{
+  "beforeDate": "2026-12-07",
+  "afterDate": "2026-12-14",
+  "checks": [
+    {
+      "id": "school",
+      "from": "YNG", "to": "AOB",
+      "start": "07:20:00", "end": "08:00:00",
+      "minTransferSec": 120, "maxTransfers": 1, "toleranceSec": 300,
+      "arriveBy": "08:30:00"
+    },
+    {
+      "id": "last-bus",
+      "from": "YNG", "to": "INA",
+      "start": "23:25:00", "end": "23:50:00",
+      "minTransferSec": 180, "maxTransfers": 1, "toleranceSec": 0
+    },
+    {
+      "id": "express",
+      "from": "YNG", "to": "ETO",
+      "start": "16:00:00", "end": "16:30:00",
+      "minTransferSec": 120, "maxTransfers": 1, "toleranceSec": 0
+    }
+  ]
+}
